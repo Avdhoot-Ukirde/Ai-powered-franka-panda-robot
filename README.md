@@ -1,117 +1,73 @@
 <div align="center">
 
-# AI-Powered Franka Panda Robotic Manipulation
-### YOLO-Based Visual Perception • 3D Object Localisation • Autonomous Pick-and-Place
+# AI-Powered Franka Panda
+### Vision-Guided 3D Object Localisation & Autonomous Pick-and-Place
 
 [![ROS 2 Jazzy](https://img.shields.io/badge/ROS_2-Jazzy-22314E?logo=ros)](https://docs.ros.org/en/jazzy/)
 [![MoveIt 2](https://img.shields.io/badge/Motion_Planning-MoveIt_2-5C4EE5)](https://moveit.ros.org/)
 [![Gazebo Harmonic](https://img.shields.io/badge/Simulation-Gazebo_Harmonic-orange)](https://gazebosim.org/)
-[![YOLO](https://img.shields.io/badge/Vision-YOLO11n--seg-00FFFF)](https://docs.ultralytics.com/)
-[![Python](https://img.shields.io/badge/Python-3.12-blue?logo=python)](https://www.python.org/)
+[![YOLO11](https://img.shields.io/badge/Computer_Vision-YOLO11n--seg-00A6A6)](https://docs.ultralytics.com/)
+[![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python)](https://www.python.org/)
 
-**An integrated robotics simulation in which a 7-DoF Franka Emika Panda identifies coloured objects, estimates their 3D poses, plans collision-aware trajectories, and autonomously sorts them into a target crate.**
+**A simulation-first robotic manipulation system that connects deep-learning-based object segmentation with 3D localisation, motion planning, and a 7-DoF Franka Emika Panda arm.**
+
+[System Architecture](#system-architecture) · [How It Works](#how-it-works) · [Model Evaluation](#model-evaluation) · [Run the Project](#run-the-project)
 
 </div>
 
 ---
 
-## Demonstration
+## At a Glance
 
-<!-- Preserved from the original repository: same demonstration video asset. -->
-https://github.com/user-attachments/assets/8f789570-0bba-4835-8808-e1d1e641c410
-
-The robot sorts **red, green, and blue** objects using a perception-to-manipulation pipeline. A browser dashboard provides colour selection, live simulation video, annotated camera output, and execution status.
-
-## Project Overview
-
-This project extends a ROS 2 Franka Panda pick-and-place simulation with a deep-learning-based visual perception path. The system connects object segmentation to 3D localisation and autonomous manipulation.
-
-### Key capabilities
-
-- **Instance segmentation:** YOLO11n-seg detects red, green, and blue objects from the overhead camera.
-- **3D localisation:** camera intrinsics and TF2 transforms are used to estimate object positions in the simulation world frame.
-- **Orientation estimation:** object yaw is included in the published pose data.
-- **Motion planning:** MoveIt 2 plans collision-aware arm trajectories around scene obstacles.
-- **Manipulation:** the Panda executes approach, grasp, lift, transport, place, and retreat motions.
-- **Execution feedback:** a ROS 2 status stream and dashboard report task progress and completed picks.
-- **Detector fallback:** the original HSV/OpenCV detector remains available for comparison and fallback.
-
-### System pipeline
-
-```mermaid
-flowchart LR
-    A["Gazebo overhead camera"] --> B["ROS image stream"]
-    B --> C["YOLO11n-seg detector"]
-    C --> D["Segmentation masks + classes"]
-    D --> E["Camera geometry + TF2"]
-    E --> F["3D object pose<br/>x, y, z, yaw"]
-    F --> G["/color_coordinates"]
-    H["Web dashboard / target selection"] --> I["Pick-and-place coordinator"]
-    G --> I
-    I --> J["MoveIt 2 planning scene"]
-    J --> K["Collision-aware trajectory"]
-    K --> L["ros2_control"]
-    L --> M["Franka Panda + gripper"]
-    M --> N["Gazebo simulation"]
-    N --> A
-    I --> O["/pick_place/status"]
-    O --> H
-```
-
-## Technology Stack
-
-| Layer | Technologies |
+| Component | Implementation |
 |---|---|
-| Robotics middleware | ROS 2 Jazzy |
-| Robot | Franka Emika Panda, 7 DoF, parallel gripper |
+| Robot platform | Franka Emika Panda, 7 DoF |
+| Perception | YOLO11n instance segmentation |
+| Localisation | Camera calibration + TF2 transforms |
+| Manipulation | MoveIt 2 + pymoveit2 |
+| Control | ros2_control + trajectory controllers |
 | Simulation | Gazebo Harmonic |
-| Motion planning | MoveIt 2, OMPL, pymoveit2 |
-| Robot control | ros2_control, joint trajectory controllers |
-| Visual perception | YOLO11n-seg, Ultralytics, OpenCV |
-| Geometry and transforms | Camera intrinsics, TF2, `cv_bridge` |
-| Runtime | Docker, Ubuntu-based ROS 2 environment |
-| Operator interface | Python web dashboard |
+| Middleware | ROS 2 Jazzy |
+| Runtime | Docker-based development environment |
 
-## Repository Structure
+**Project outcome:** the integrated simulation completed pick-and-place runs for red, green, and blue objects. This is a software and simulation project; it has not been commissioned on a physical Franka robot.
 
-```text
-.
-├── models/
-│   └── best.pt                    # Trained YOLO segmentation weights
-├── src/
-│   ├── panda_bringup/             # Integrated simulation launch
-│   ├── panda_controller/          # ros2_control configuration
-│   ├── panda_description/         # Panda URDF/Xacro and Gazebo world
-│   ├── panda_moveit/              # MoveIt 2 configuration
-│   ├── panda_pick_place/          # Manipulation coordinator and dashboard
-│   ├── panda_vision/
-│   │   ├── panda_vision/
-│   │   │   ├── color_detector.py  # HSV/OpenCV detector
-│   │   │   └── yolo_detector.py   # YOLO segmentation detector
-│   │   └── setup.py
-│   └── pymoveit2/                 # Python MoveIt 2 interface
-├── .devcontainer/                 # Development container configuration
-├── .venv-yolo/                    # Local YOLO runtime environment (not committed)
-└── README.md
-```
+## System Architecture
 
-> The trained weights are expected at `models/best.pt` inside the development container. The Python virtual environment is a local runtime dependency and should not be committed to Git.
+The diagram below is an original project visual created for this repository.
 
-## How the System Works
+<p align="center">
+  <img src="assets/system-architecture.svg" alt="Original architecture diagram showing the Franka Panda perception-to-manipulation pipeline" width="100%">
+</p>
 
-### 1. Visual perception
+## What Makes This Project Interesting
 
-The overhead camera publishes images to `/camera/image_raw`. The YOLO detector performs instance segmentation and identifies the three target classes:
+This project is not only an object detector. It explores the engineering interfaces required to turn a camera observation into a robot action:
+
+- **Perception:** segment red, green, and blue objects with a custom-trained YOLO11n-seg model.
+- **Pose estimation:** combine image detections, camera intrinsics, and TF2 to estimate object positions in the simulation world frame.
+- **Task coordination:** pass the selected target and estimated pose into a ROS 2 pick-and-place workflow.
+- **Motion planning:** use MoveIt 2 and a planning scene to generate collision-aware arm motion.
+- **Execution:** coordinate arm trajectories and gripper commands through ros2_control.
+- **Observability:** inspect annotated detections, ROS topics, task status, and a browser dashboard.
+
+The vision package also retains an HSV/OpenCV detector, allowing the system to be launched with either the YOLO or HSV perception path.
+
+## How It Works
+
+### 1. Camera input and object segmentation
+
+The overhead Gazebo camera publishes images on `/camera/image_raw`. The YOLO node segments the target objects into three classes:
 
 - `red_box`
 - `green_box`
 - `blue_box`
 
-The detector publishes an annotated image to `/yolo_detector/debug_image` and object pose estimates to `/color_coordinates`.
+The detector publishes an annotated image on `/yolo_detector/debug_image`.
 
-### 2. 3D object localisation
+### 2. 3D localisation
 
-The detector combines image-space detections with camera calibration and TF2 transforms to estimate object positions in the `world` frame. The pick-and-place coordinator consumes a compact message format:
+The detector uses camera calibration and TF2 transforms to convert image-space detections into estimated positions in the simulation `world` frame. Object position and yaw are passed through `/color_coordinates` in the project's compact string format:
 
 ```text
 R,x,y,z,yaw
@@ -119,39 +75,32 @@ G,x,y,z,yaw
 B,x,y,z,yaw
 ```
 
-The values represent the estimated world-frame position and yaw for each detected colour. The target plane and object geometry are configured in the detector.
+The localisation depends on the configured camera geometry and target-plane assumptions. It should not be interpreted as a general-purpose depth-estimation system.
 
-### 3. Motion planning and manipulation
+### 3. Pick-and-place planning
 
-When a target colour is selected, the manipulation node uses the detected pose and MoveIt 2 to plan the robot motion. The task sequence includes:
+After a target colour is selected, the coordinator consumes the corresponding object pose and executes the manipulation sequence:
 
 1. Move to a pre-grasp pose.
-2. Descend toward the object.
+2. Approach the object.
 3. Close the gripper.
-4. Lift the object clear of the table.
-5. Transport it to the crate.
-6. Place and release the object.
+4. Lift the object.
+5. Move to the destination crate.
+6. Release the object.
 7. Return to the ready pose.
-8. Verify that the object has left the table and update task state.
+8. Update the task status.
 
-The planning scene represents the environment so the motion planner can account for obstacles and collision geometry.
+MoveIt 2 plans the arm motion using the configured robot model and planning scene.
 
-### 4. Operator dashboard
+### 4. Monitoring
 
-Open `http://localhost:8765` after launching the simulation. The dashboard provides:
+The browser dashboard is available at `http://localhost:8765` after launch. It provides the simulation camera, annotated perception output, target selection, and task progress.
 
-- Robot scene camera stream.
-- Overhead camera view with detector annotations.
-- Red, green, and blue target selection.
-- Current task state and completed-object list.
+## Model Evaluation
 
-The dashboard subscribes to the active detector's debug image topic. The HSV and YOLO debug topics are both supported.
+The YOLO11n-seg model was trained on a small dataset generated for the simulated scene. Initial segmentation labels were produced using HSV colour thresholds.
 
-## Model Training and Evaluation
-
-The YOLO11n-seg model was trained on a small custom dataset created for the three simulated object classes. The initial segmentation labels were generated using HSV colour thresholds.
-
-| Dataset / metric | Result |
+| Metric | Result |
 |---|---:|
 | Total images | 24 |
 | Training images | 19 |
@@ -163,30 +112,60 @@ The YOLO11n-seg model was trained on a small custom dataset created for the thre
 | mAP@50–95 | 0.809 |
 | Approx. CPU prediction time | 18.5 ms/image |
 
-**Interpretation:** these results demonstrate that the model learned the intended simulated colour/object appearance in this small validation set. They do not establish robust performance under broad real-world variation. The labels were generated from HSV thresholds, and the validation set is small; further independently labelled data would be required for a generalisation claim.
+**How to interpret these results:** they indicate strong performance on this small, scene-specific validation set. They do not demonstrate robust generalisation to new environments. The labels were initially generated from HSV thresholds, and the validation set contains only five images. Independent annotation and a larger, more varied evaluation set are necessary for stronger conclusions.
 
-Additional model notes and limitations are documented in [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md).
+See [the model card](docs/MODEL_CARD.md) for additional details and limitations.
 
-## Environment and Setup
+## Repository Layout
 
-The project was developed in a Docker-based ROS 2 Jazzy environment. The working container used during development was named `panda-dev`, with the workspace mounted at `/workspaces/franka-panda-robot`.
+```text
+.
+├── assets/
+│   └── system-architecture.svg       # Original project architecture visual
+├── dataset/
+│   ├── baseline/                     # Captured baseline frames
+│   ├── images/                       # Source dataset images
+│   ├── scenes/                       # Scene metadata
+│   └── yolo_seg/                     # YOLO train/validation data and labels
+├── docs/
+│   └── MODEL_CARD.md                 # Model details and limitations
+├── models/
+│   └── best.pt                       # Trained segmentation weights
+├── src/
+│   ├── panda_bringup/                # Integrated simulation launch
+│   ├── panda_controller/             # ros2_control configuration
+│   ├── panda_description/            # Robot description and Gazebo world
+│   ├── panda_moveit/                 # MoveIt 2 configuration
+│   ├── panda_pick_place/              # Task coordination and dashboard
+│   ├── panda_vision/                 # HSV and YOLO perception nodes
+│   └── pymoveit2/                    # Python MoveIt 2 interface
+├── tools/                            # Dataset capture and preparation scripts
+├── DOCUMENTATION.md
+└── README.md
+```
 
-### 1. Start the development container
+The local YOLO virtual environment and generated training run outputs are intentionally excluded from version control. Install dependencies in the development environment rather than copying a local virtual environment.
 
-On the host:
+## Run the Project
+
+The project was developed in a Docker-based ROS 2 Jazzy environment. The commands below assume the development container is named `panda-dev` and the workspace is mounted at `/workspaces/franka-panda-robot`.
+
+### 1. Start the container
+
+On the Ubuntu host:
 
 ```bash
 cd ~/robotics_projects/franka-color-sorting-robot
 docker start -ai panda-dev
 ```
 
-If the container is already running, open another terminal:
+If the container is already running, open another host terminal:
 
 ```bash
 docker exec -it panda-dev bash
 ```
 
-### 2. Source ROS 2 and the workspace
+### 2. Source ROS 2
 
 Inside the container:
 
@@ -195,54 +174,54 @@ cd /workspaces/franka-panda-robot
 source /opt/ros/jazzy/setup.bash
 ```
 
-### 3. Build the ROS 2 workspace
+### 3. Build the workspace
 
 ```bash
 colcon build --symlink-install
 source install/setup.bash
 ```
 
-For a focused rebuild after changing the vision, bringup, or dashboard packages:
+For a focused rebuild:
 
 ```bash
 colcon build --packages-select panda_vision panda_bringup panda_pick_place --symlink-install
 source install/setup.bash
 ```
 
-### 4. Run with YOLO perception
+### 4. Launch with YOLO perception
 
 ```bash
 ros2 launch panda_bringup simulated_robot.launch.py vision:=yolo
 ```
 
-The YOLO runtime uses the project virtual environment and the weights file at:
+The YOLO runtime expects the environment and weights at:
 
 ```text
 /workspaces/franka-panda-robot/.venv-yolo/bin/python
 /workspaces/franka-panda-robot/models/best.pt
 ```
 
-Open **http://localhost:8765** in a browser.
+Open [http://localhost:8765](http://localhost:8765) to view the dashboard.
 
-### 5. Run with the HSV detector
+### 5. Launch with HSV perception
 
-For the original colour-segmentation pipeline:
+To use the HSV/OpenCV detector instead:
 
 ```bash
 ros2 launch panda_bringup simulated_robot.launch.py vision:=hsv
 ```
 
-> Run only one Gazebo simulation at a time. Stop the active launch with `Ctrl+C` before starting another instance.
+Run only one Gazebo simulation instance at a time. Stop the active launch with `Ctrl+C` before starting another.
 
 ## Useful ROS 2 Commands
 
-Select an object from a terminal:
+Select a target:
 
 ```bash
 ros2 topic pub --once /target_color std_msgs/msg/String "{data: green}"
 ```
 
-Inspect detected object poses:
+Inspect estimated object poses:
 
 ```bash
 ros2 topic echo /color_coordinates
@@ -254,13 +233,13 @@ Monitor manipulation progress:
 ros2 topic echo /pick_place/status
 ```
 
-Inspect the YOLO annotated image stream:
+Check the annotated YOLO stream:
 
 ```bash
 ros2 topic hz /yolo_detector/debug_image
 ```
 
-Inspect the camera input:
+Check the camera stream:
 
 ```bash
 ros2 topic hz /camera/image_raw
@@ -272,53 +251,47 @@ ros2 topic hz /camera/image_raw
 |---|---|---|
 | `/camera/image_raw` | `sensor_msgs/msg/Image` | Overhead camera input |
 | `/camera/camera_info` | `sensor_msgs/msg/CameraInfo` | Camera calibration |
-| `/color_coordinates` | `std_msgs/msg/String` | Estimated colour-object poses |
+| `/color_coordinates` | `std_msgs/msg/String` | Estimated object positions and yaw |
 | `/yolo_detector/debug_image` | `sensor_msgs/msg/Image` | YOLO annotated image |
 | `/color_detector/debug_image` | `sensor_msgs/msg/Image` | HSV annotated image |
 | `/target_color` | `std_msgs/msg/String` | Requested object colour |
-| `/pick_place/status` | `std_msgs/msg/String` | JSON task state and progress |
+| `/pick_place/status` | `std_msgs/msg/String` | Task state and progress |
 | `/scene_camera/image` | `sensor_msgs/msg/Image` | Robot scene camera stream |
 
-## Verified Functional Outcome
+## Validation in Simulation
 
-The integrated simulation completed pick-and-place operations for the red, green, and blue objects. The green-object run produced the following state progression:
+The integrated simulation completed pick-and-place operations for the red, green, and blue objects. During the green-object run, the status stream reported the object being carried to the crate, placed, and the robot returning to its ready pose. The task then reported the green object as picked and returned to the idle state.
 
-```text
-Carrying the green box to the crate
-Placing the green box in the crate
-Returning to the ready pose
-Checking that the green box left the table
-The green box was dropped into the crate
-Ready. Select a colour to pick.
-```
+This confirms a successful end-to-end run in the configured simulation. It is not a statistical reliability study: repeated-trial success rate, grasp robustness, and localisation error have not yet been quantified.
 
-The task status recorded the selected object in the completed `picked` list and returned to `idle`.
+## Current Limitations
 
-## Engineering Notes and Limitations
+- Simulation only; no physical robot deployment or hardware validation.
+- Small training dataset: 24 images, with only five validation images.
+- Initial labels generated using HSV thresholding.
+- Localisation depends on camera calibration, target-plane height, object geometry, and valid TF transforms.
+- CPU inference time varies with system and simulation load.
+- No reported repeated-trial success rate or quantitative grasp-success metric.
 
-- This is a **simulation-based prototype**, not a deployment on a physical Franka robot.
-- The YOLO training set is small (24 images) and its labels were derived from HSV thresholding.
-- Reported validation metrics are based on only five validation images and 15 objects.
-- Camera geometry, target-plane height, object dimensions, and TF availability affect localisation accuracy.
-- CPU inference was used; throughput can vary with simulation load and image processing.
-- Real-world deployment would require independently labelled camera data, calibration validation, grasp robustness testing, safety validation, and hardware commissioning.
+## Next Engineering Steps
 
-## Future Engineering Work
-
-- Expand and independently annotate the segmentation dataset.
-- Evaluate localisation error against known world-frame object poses.
-- Add grasp-success metrics and repeated-trial statistics.
-- Test robustness to lighting, occlusion, object rotation, and camera noise.
-- Port the validated perception and manipulation pipeline to physical hardware with appropriate safety procedures.
+- Capture a larger dataset across object positions, rotations, lighting conditions, and occlusions.
+- Independently annotate a held-out evaluation set.
+- Measure 3D localisation error against known simulation ground truth.
+- Record repeated pick-and-place trials and calculate success rate.
+- Evaluate failure recovery and grasp robustness.
+- Only after simulation validation, investigate hardware deployment with appropriate safety procedures.
 
 ## Acknowledgements
 
-This project builds on the ROS 2 Franka Panda colour pick-and-place reference implementation by [yashwanth-1341](https://github.com/yashwanth-1341/franka-color-sorting-robot). The YOLO-based perception integration, model training workflow, detector selection, and associated project updates are documented here as extensions to that base.
+The initial simulation foundation was informed by the [Franka colour-sorting reference repository](https://github.com/yashwanth-1341/franka-color-sorting-robot). This repository documents the YOLO-based perception integration, custom dataset workflow, trained model, and project-specific changes as extensions to that foundation.
 
 ---
 
 <div align="center">
 
-**Robotics • Computer Vision • Motion Planning • Autonomous Manipulation**
+**Perception · Localisation · Motion Planning · Manipulation**
+
+Built as a robotics engineering portfolio project by **Avdhoot Ukirde**.
 
 </div>
