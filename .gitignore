@@ -1,8 +1,27 @@
-# colcon build outputs
+# Python environments and cache
+.venv/
+.venv-yolo/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# ROS 2 generated files
 build/
 install/
 log/
 
-# Python
-__pycache__/
-*.pyc
+# YOLO training outputs
+runs/
+wandb/
+
+# Temporary files
+*.bak
+*.log
+.DS_Store
+
+# Python cache
+**/__pycache__/
+
+# YOLO pretrained base weights
+/yolo11n-seg.pt
+*.cache

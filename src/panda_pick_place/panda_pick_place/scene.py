@@ -404,7 +404,7 @@ def save_scene(scene, scene_path):
 # Changing the layout of a running simulation
 # ----------------------------------------------------------------------------
 
-def _gz_service(world, service, reqtype, request, timeout_ms=5000):
+def _gz_service(world, service, reqtype, request, timeout_ms=20000):
     """Call a Gazebo transport service with the `gz service` command line tool."""
     result = subprocess.run(
         ["gz", "service", "-s", f"/world/{world}/{service}",

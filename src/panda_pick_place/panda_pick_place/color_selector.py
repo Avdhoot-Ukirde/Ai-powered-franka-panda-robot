@@ -210,7 +210,9 @@ class ColorSelector(Node):
         self.layout_pub = self.create_publisher(String, "/pick_place/new_layout", 10)
         self.create_subscription(String, "/pick_place/status", self.status_callback, latched)
         self.create_subscription(String, "/color_coordinates", self.coords_callback, 10)
+        # Subscribe to both detector outputs; only the active detector publishes.
         self.create_subscription(Image, "/color_detector/debug_image", self.image_callback, 1)
+        self.create_subscription(Image, "/yolo_detector/debug_image", self.image_callback, 1)
         self.create_subscription(Image, "/scene_camera/image", self.scene_callback, 1)
 
     def status_callback(self, msg):

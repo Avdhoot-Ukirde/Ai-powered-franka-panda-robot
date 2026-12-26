@@ -110,13 +110,34 @@ def launch_setup(context):
     )
 
     # ------------------- Vision Node -------------------
-    vision_node = Node(
-        package="panda_vision",
-        executable="color_detector",
-        name="color_detector",
-        output="screen",
-        parameters=[{"use_sim_time": True}]
-    )
+    vision_mode = LaunchConfiguration("vision").perform(context).lower()
+
+    if vision_mode not in ("yolo", "hsv"):
+        raise RuntimeError("vision must be either 'yolo' or 'hsv'")
+
+    if vision_mode == "yolo":
+        vision_node = Node(
+            package="panda_vision",
+            executable="yolo_detector",
+            name="yolo_detector",
+            prefix="/workspaces/franka-panda-robot/.venv-yolo/bin/python",
+            output="screen",
+            parameters=[{
+                "use_sim_time": True,
+                "model_path": "/workspaces/franka-panda-robot/models/best.pt",
+                "confidence": 0.40,
+                "imgsz": 416,
+                "device": "cpu",
+            }]
+        )
+    else:
+        vision_node = Node(
+            package="panda_vision",
+            executable="color_detector",
+            name="color_detector",
+            output="screen",
+            parameters=[{"use_sim_time": True}]
+        )
 
     # ------------------- Pick and Place Node -------------------
     pick_and_place_node = Node(
@@ -161,5 +182,10 @@ def generate_launch_description():
         DeclareLaunchArgument("headless", default_value="false" if os.environ.get("DISPLAY") else "true"),
         DeclareLaunchArgument("rviz", default_value=""),
         DeclareLaunchArgument("ui_port", default_value="8765"),
+        DeclareLaunchArgument(
+            "vision",
+            default_value="hsv",
+            description="Vision detector: hsv or yolo"
+        ),
         OpaqueFunction(function=launch_setup),
     ])

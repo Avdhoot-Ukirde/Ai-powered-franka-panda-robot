@@ -17,6 +17,7 @@ setup(
     entry_points={
         "console_scripts": [
             "color_detector = panda_vision.color_detector:main",
+            "yolo_detector = panda_vision.yolo_detector:main",
         ],
     },
 )

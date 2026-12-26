@@ -1,0 +1,7 @@
+path: /workspaces/franka-panda-robot/dataset/yolo_seg
+train: images/train
+val: images/val
+names:
+  0: red_box
+  1: green_box
+  2: blue_box
