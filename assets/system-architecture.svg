@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="560" viewBox="0 0 1400 560" role="img" aria-labelledby="title desc">
+<title id="title">Franka Panda perception-to-manipulation architecture</title>
+<desc id="desc">Original system architecture showing Gazebo camera input, YOLO segmentation, 3D pose estimation, ROS 2 coordination, MoveIt 2 planning, ros2_control, and the simulated Franka Panda arm.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101827"/><stop offset="1" stop-color="#182a3c"/></linearGradient>
+  <linearGradient id="vision" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0e7490"/><stop offset="1" stop-color="#155e75"/></linearGradient>
+  <linearGradient id="motion" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5b21b6"/><stop offset="1" stop-color="#4338ca"/></linearGradient>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#9fb3c8"/></marker>
+  <style>
+    .h{font:700 27px 'DejaVu Sans',Arial,sans-serif;fill:#f8fafc}.sub{font:400 15px 'DejaVu Sans',Arial,sans-serif;fill:#b9c8d8}
+    .node{stroke:#8aa4bd;stroke-opacity:.42;stroke-width:1.5;rx:16}.t{font:700 18px 'DejaVu Sans',Arial,sans-serif;fill:#fff;text-anchor:middle}.d{font:400 13px 'DejaVu Sans',Arial,sans-serif;fill:#e0eaf3;text-anchor:middle}
+    .arrow{stroke:#9fb3c8;stroke-width:3;fill:none;marker-end:url(#arrow)}.tag{font:700 12px 'DejaVu Sans',Arial,sans-serif;fill:#9fb3c8;letter-spacing:1.5px}
+  </style>
+</defs>
+<rect width="1400" height="560" rx="24" fill="url(#bg)"/>
+<text x="58" y="62" class="tag">SYSTEM DESIGN / ROS 2 JAZZY</text>
+<text x="58" y="105" class="h">From visual detection to autonomous manipulation</text>
+<text x="58" y="135" class="sub">A simulation-first perception, localisation, planning and control pipeline</text>
+<rect x="55" y="190" width="510" height="250" rx="22" fill="#0b5268" opacity=".22" stroke="#22d3ee" stroke-opacity=".5"/>
+<text x="80" y="222" class="tag" fill="#67e8f9">PERCEPTION</text>
+<rect x="82" y="255" width="132" height="110" class="node" fill="#155e75"/><text x="148" y="292" class="t">Gazebo</text><text x="148" y="317" class="d">Overhead camera</text><text x="148" y="338" class="d">Image + calibration</text>
+<rect x="270" y="255" width="132" height="110" class="node" fill="url(#vision)"/><text x="336" y="292" class="t">YOLO11n-seg</text><text x="336" y="317" class="d">Instance masks</text><text x="336" y="338" class="d">Colour classes</text>
+<rect x="458" y="255" width="82" height="110" class="node" fill="#155e75"/><text x="499" y="292" class="t">3D</text><text x="499" y="317" class="d">TF2</text><text x="499" y="338" class="d">Pose</text>
+<path d="M214 310 H260 M402 310 H448" class="arrow"/>
+<rect x="605" y="190" width="740" height="250" rx="22" fill="#33206a" opacity=".2" stroke="#a78bfa" stroke-opacity=".5"/>
+<text x="630" y="222" class="tag" fill="#c4b5fd">MANIPULATION</text>
+<rect x="630" y="255" width="150" height="110" class="node" fill="#3730a3"/><text x="705" y="292" class="t">ROS 2</text><text x="705" y="317" class="d">Task coordinator</text><text x="705" y="338" class="d">Target selection</text>
+<rect x="830" y="255" width="150" height="110" class="node" fill="url(#motion)"/><text x="905" y="292" class="t">MoveIt 2</text><text x="905" y="317" class="d">Planning scene</text><text x="905" y="338" class="d">Collision-aware path</text>
+<rect x="1030" y="255" width="130" height="110" class="node" fill="#3730a3"/><text x="1095" y="292" class="t">Control</text><text x="1095" y="317" class="d">ros2_control</text><text x="1095" y="338" class="d">Trajectory + gripper</text>
+<rect x="1210" y="255" width="105" height="110" class="node" fill="#155e75"/><text x="1262" y="292" class="t">Panda</text><text x="1262" y="317" class="d">7-DoF arm</text><text x="1262" y="338" class="d">Simulation</text>
+<path d="M540 310 H620 M780 310 H820 M980 310 H1020 M1160 310 H1200" class="arrow"/>
+<path d="M1260 380 V475 H148 V380" class="arrow" opacity=".65"/>
+<text x="700" y="505" class="sub" text-anchor="middle">Feedback loop: simulated scene and camera observations feed the next perception cycle</text>
+<text x="58" y="535" class="sub">Avdhoot Ukirde • AI-Powered Franka Panda Robotic Manipulation</text>
+</svg>
